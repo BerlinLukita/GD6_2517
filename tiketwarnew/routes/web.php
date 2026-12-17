@@ -60,7 +60,7 @@ Route::get('/login', [AuthController::class, 'showLogin'])
     ->name('login');
 
 Route::post('/login', [AuthController::class, 'login'])
-    ->middleware('guest')
+    ->middleware(['guest', 'throttle:login'])
     ->name('login.proses');
 
 Route::post('/logout', [AuthController::class, 'logout'])
