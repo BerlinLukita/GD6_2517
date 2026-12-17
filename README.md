@@ -257,12 +257,163 @@ Dengan menggunakan transaksi database dan `lockForUpdate()`, pengecekan stok, pe
 ---
 
 
-
-
-
    ## Jawaban Pertanyaan Seeder
 
     Jumlah data tetap 3 promotor dan 5 konser karena perintah php artisan migrate:fresh --seed akan menghapus seluruh tabel terlebih dahulu, menjalankan ulang semua migration, kemudian menjalankan DatabaseSeeder.
 
     DatabaseSeeder memasukkan data yang sama setiap kali dijalankan, yaitu 3 promotor dan 5 konser. Oleh karena itu, data tidak bertambah menjadi dua kali lipat karena data sebelumnya sudah dihapus sebelum proses seeding dilakukan.
+
+
+   ## Latihan Debugging - Laporan dan Eskpor PDF
+
+
+### Debugging 3: Tanggal Sampai yang Hilang
+
+**Permasalahan:**
+
+Filter tanggal menggunakan kode berikut:
+
+```php
+->when($request->query('sampai'), function ($query, $sampai) {
+    $query->where('created_at', '<=', $sampai);
+})
+```
+
+Ketika pengguna memilih tanggal sampai hari ini, pesanan yang dibuat hari ini pukul 14.30 tidak muncul.
+
+**Penyebab:**
+
+Kolom `created_at` menyimpan tanggal sekaligus waktu (datetime). Ketika membandingkan `created_at` dengan tanggal seperti `2026-11-09`, database menganggap tanggal tersebut sebagai `2026-11-09 00:00:00`.
+
+Akibatnya, pesanan yang dibuat pada pukul 14.30 dianggap lebih besar daripada batas waktu tersebut sehingga tidak ditampilkan.
+
+**Solusi:**
+
+Menggunakan `whereDate()` agar perbandingan hanya berdasarkan tanggal dan mengabaikan waktu.
+
+```php
+->when($request->query('sampai'), function ($query, $sampai) {
+    $query->whereDate('created_at', '<=', $sampai);
+})
+```
+
+**Kesimpulan:**
+
+Penggunaan `whereDate()` memastikan seluruh pesanan pada tanggal yang dipilih tetap ditampilkan, tanpa terpengaruh jam pembuatannya.
+
+---
+
+### Debugging 4: PDF Berantakan
+
+**Permasalahan:**
+
+Mahasiswa menyalin halaman laporan biasa (`laporan.blade.php`) menjadi `laporan-pdf.blade.php`, tetapi masih menggunakan:
+
+```php
+@extends('layouts.main')
+
+@section('title', 'Laporan Penjualan')
+
+@section('content')
+    ...
+@endsection
+```
+
+Akibatnya, hasil PDF menampilkan navbar dan footer yang tidak sesuai, tampilan Bootstrap tidak berfungsi, serta kolom tabel menjadi tidak rapi.
+
+**Penyebab:**
+
+File `layouts.main` merupakan layout untuk halaman web yang menggunakan Bootstrap melalui CDN. Sementara itu, Dompdf membuat PDF di server dan tidak menjalankan browser seperti Chrome.
+
+Dompdf tidak dapat diandalkan untuk mengambil CSS eksternal dari CDN, tidak menjalankan JavaScript, serta memiliki keterbatasan dukungan CSS.
+
+**Solusi:**
+
+Membuat file `laporan-pdf.blade.php` sebagai dokumen HTML mandiri tanpa menggunakan `@extends('layouts.main')`, kemudian menambahkan CSS langsung di dalam tag `<style>`.
+
+Contoh perbaikannya:
+
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Laporan Pesanan TiketWar</title>
+
+    <style>
+        body {
+            font-family: DejaVu Sans, sans-serif;
+            font-size: 11px;
+            color: #222;
+        }
+
+        h1 {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #999;
+            padding: 5px 6px;
+            text-align: left;
+        }
+
+        th {
+            background: #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Laporan Pesanan TiketWar</h1>
+
+    <!-- Isi tabel laporan -->
+
+</body>
+</html>
+```
+
+**Kesimpulan:**
+
+View PDF harus dibuat secara mandiri menggunakan HTML dan CSS sederhana. CSS ditulis langsung di dalam file agar Dompdf dapat memproses tampilan laporan dengan baik tanpa bergantung pada Bootstrap CDN.
+
+---
+
+### Debugging Tambahan: Namespace Declaration Error
+
+**Permasalahan:**
+
+Saat membuka halaman `/laporan`, Laravel menampilkan error:
+
+```text
+Symfony\Component\ErrorHandler\Error\FatalError
+
+Namespace declaration statement has to be the very first
+statement or after any declare call in the script.
+```
+
+**Penyebab:**
+
+Deklarasi `namespace` harus menjadi pernyataan pertama di dalam file PHP setelah tag pembuka `<?php`. Adanya karakter, output HTML, atau BOM sebelum deklarasi namespace dapat menyebabkan error.
+
+**Solusi:**
+
+Memastikan file `LaporanController.php` dimulai langsung dengan `<?php`, tanpa karakter atau baris kosong di luarnya.
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Pesanan;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
