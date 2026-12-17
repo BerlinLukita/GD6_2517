@@ -46,7 +46,7 @@ Perbedaan HTTP 401 dan 403 adalah:
 
 Token tanpa autentikasi menghasilkan 401, sedangkan token dengan ability `konser:baca` menghasilkan 403 ketika mengakses endpoint yang membutuhkan `pesanan:baca`.
 
-**Bukti Pengujian:**
+Bukti Pengujian:
 
 ### 1. Tanpa Token
 ![Tanpa Token](docs/bukti/soal2-tanpa-token.png)
@@ -61,23 +61,23 @@ Token tanpa autentikasi menghasilkan 401, sedangkan token dengan ability `konser
 
 ## Unguided Soal 3 — Token dengan Masa Berlaku
 
-**Implementasi:**
+Implementasi:
 
 Token Sanctum dibuat dengan masa berlaku selama satu jam menggunakan argumen ketiga pada method `createToken()`, yaitu `now()->addHour()`.
 
 Untuk pengujian, masa berlaku token sementara diubah menjadi 20 detik menggunakan `now()->addSeconds(20)`.
 
-**Hasil Pengujian:**
+Hasil Pengujian:
 
 1. Sebelum token kedaluwarsa: request GET `/api/admin/pesanan` berhasil dengan status 200 OK.
 2. Setelah token kedaluwarsa: request ditolak dengan status 401 Unauthorized.
 3. Masa berlaku token dikembalikan menjadi satu jam setelah pengujian.
 
-**Jawaban Pertanyaan:**
+Jawaban Pertanyaan:
 
 Token yang tidak memiliki masa berlaku berbahaya apabila bocor karena token tersebut dapat terus digunakan oleh pihak yang tidak berwenang selama belum dicabut. Dengan memberikan masa berlaku, risiko penyalahgunaan token dapat dibatasi karena token otomatis tidak berlaku setelah waktu yang ditentukan.
 
-**Bukti Pengujian:**
+Bukti Pengujian:
 
 ### 1. Token Sebelum Kedaluwarsa
 ![Token Aktif](docs/bukti/soal3-token-aktif.png)
@@ -89,7 +89,7 @@ Token yang tidak memiliki masa berlaku berbahaya apabila bocor karena token ters
 
 ## Unguided Soal 4 — Ganti Kata Sandi Admin
 
-**Implementasi:**
+Implementasi:
 
 Fitur ganti kata sandi admin dibuat melalui halaman GET `/akun/password` dan PUT `/akun/password`. Kedua route dilindungi middleware `auth`.
 
@@ -102,18 +102,18 @@ Validasi menggunakan:
 
 Password disimpan menggunakan `$request->user()->update()`. Model User menggunakan cast `hashed` sehingga password otomatis di-hash.
 
-**Hasil Pengujian:**
+Hasil Pengujian:
 
 1. Password lama salah: ditolak dengan pesan `The password is incorrect.`
 2. Password baru kurang dari 8 karakter: ditolak dengan pesan validasi minimal 8 karakter.
 3. Password baru berhasil diubah: diarahkan kembali ke halaman `/pesanan` dengan pesan sukses.
 4. Password baru digunakan untuk login kembali: berhasil.
 
-**Jawaban Pertanyaan:**
+Jawaban Pertanyaan:
 
 Setelah kata sandi admin diganti, nilai `ADMIN_PASSWORD` di file `.env` menjadi tidak sesuai dengan password terbaru di database. Jika `php artisan migrate:fresh --seed` dijalankan kembali, seluruh tabel akan dihapus dan dibuat ulang, kemudian data admin akan dimasukkan kembali menggunakan nilai `ADMIN_PASSWORD` dari `.env`. Akibatnya, password admin akan kembali menggunakan password lama dari `.env`, bukan password yang baru saja diubah.
 
-**Bukti Pengujian:**
+Bukti Pengujian:
 
 ### 1. Password Lama Salah
 ![Password Lama Salah](docs/bukti/soal4-password-lama-salah.png)
@@ -126,7 +126,56 @@ Setelah kata sandi admin diganti, nilai `ADMIN_PASSWORD` di file `.env` menjadi 
 
 
 
+## Unguided Soal 5 — API CRUD Konser untuk Admin
 
+Implementasi:
+
+API CRUD konser untuk admin dibuat menggunakan tiga endpoint, yaitu POST `/api/konser` untuk menambahkan konser, PUT `/api/konser/{konser}` untuk memperbarui konser, dan DELETE `/api/konser/{konser}` untuk menghapus konser.
+
+Ketiga endpoint dilindungi middleware `auth:sanctum`, sehingga hanya pengguna yang memiliki token autentikasi valid yang dapat mengaksesnya.
+
+Validasi data menggunakan `$request->validate()` dengan aturan:
+- `nama`: wajib diisi dan berupa string.
+- `kota`: wajib diisi dan berupa string.
+- `harga`: wajib diisi, berupa integer, dan minimal 0.
+- `sisa`: wajib diisi, berupa integer, dan minimal 0.
+- `tanggal`: wajib diisi dengan tanggal yang valid.
+- `promotor_id`: wajib diisi dan harus terdaftar pada tabel promotor.
+
+Data yang digunakan untuk menyimpan dan memperbarui konser berasal dari `$data` hasil validasi, bukan `$request->all()`.
+
+Pada proses DELETE, sistem memeriksa apakah konser sudah memiliki pesanan menggunakan `$konser->pesanans()->exists()`. Jika sudah memiliki pesanan, penghapusan ditolak dengan status 409 Conflict. Jika belum memiliki pesanan, data konser berhasil dihapus dengan status 204 No Content.
+
+Hasil Pengujian:
+
+1. Menambahkan konser dengan data valid: berhasil dengan status `201 Created`.
+2. Menambahkan konser dengan `promotor_id` tidak valid: ditolak dengan status `422 Unprocessable Entity`.
+3. Memperbarui data konser: berhasil dengan status `200 OK`.
+4. Menghapus konser tanpa pesanan: berhasil dengan status `204 No Content`.
+5. Menghapus konser yang memiliki pesanan: ditolak dengan status `409 Conflict`.
+
+Jawaban Pertanyaan:
+
+HTTP 204 No Content digunakan pada proses DELETE karena data berhasil dihapus dan server tidak perlu mengembalikan isi respons tambahan. Sedangkan HTTP 200 OK biasanya digunakan ketika server mengembalikan respons yang berisi data atau informasi.
+
+Konser yang sudah memiliki pesanan tidak boleh dihapus karena data pesanan memiliki hubungan dengan data konser. Jika konser dihapus, hubungan dan konsistensi data pesanan dapat terganggu. Oleh karena itu, sistem melakukan pemeriksaan terlebih dahulu dan menolak penghapusan konser yang masih memiliki pesanan menggunakan status 409 Conflict.
+
+**Bukti Pengujian:**
+
+### 1. POST Tambah Konser Berhasil
+![POST Tambah Konser](docs/bukti/soal5-post-berhasil.png)
+
+### 2. POST Promotor Tidak Valid
+![Validasi Promotor](docs/bukti/soal5-post-promotor-invalid.png)
+
+### 3. PUT Update Konser
+![PUT Update Konser](docs/bukti/soal5-put-update.png)
+
+### 4. DELETE Konser Tanpa Pesanan
+![DELETE Tanpa Pesanan](docs/bukti/soal5-delete-tanpa-pesanan.png)
+
+### 5. DELETE Konser Dengan Pesanan
+![DELETE Dengan Pesanan](docs/bukti/soal5-delete-dengan-pesanan.png)
 
 
 

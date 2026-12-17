@@ -52,4 +52,22 @@ Route::middleware('auth:sanctum')->group(function () {
         ->middleware('abilities:pesanan:baca')
         ->name('api.admin.pesanan.index');
 
+    // ==========================================
+    // CRUD KONSER KHUSUS ADMIN
+    // ==========================================
+
+    // Menambahkan konser
+    Route::post('/konser', [KonserController::class, 'store'])
+        ->name('api.konser.store');
+
+    // Mengubah data konser
+    Route::put('/konser/{konser}', [KonserController::class, 'update'])
+        ->whereNumber('konser')
+        ->name('api.konser.update');
+
+    // Menghapus konser
+    Route::delete('/konser/{konser}', [KonserController::class, 'destroy'])
+        ->whereNumber('konser')
+        ->name('api.konser.destroy');
+
 });
