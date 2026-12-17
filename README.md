@@ -49,13 +49,13 @@ Token tanpa autentikasi menghasilkan 401, sedangkan token dengan ability `konser
 Bukti Pengujian:
 
 ### 1. Tanpa Token
-![Tanpa Token](docs/bukti/soal2-tanpa-token.png)
+![Tanpa Token](tiketwarnew/docs/bukti/soal2-tanpa-token.png)
 
 ### 2. Token dengan Ability Benar
-![Ability Benar](docs/bukti/soal2-token-ability-benar.png)
+![Ability Benar](tiketwarnew/docs/bukti/soal2-token-ability-benar.png)
 
 ### 3. Token dengan Ability Salah
-![Ability Salah](docs/bukti/soal2-token-ability-salah.png)
+![Ability Salah](tiketwarnew/docs/bukti/soal2-token-ability-salah.png)
 
 
 
