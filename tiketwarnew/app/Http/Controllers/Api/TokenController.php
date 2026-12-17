@@ -26,7 +26,11 @@ class TokenController extends Controller
             ], 401);
         }
 
-        $token = $user->createToken('postman')->plainTextToken;
+        // Token hanya memiliki hak akses untuk membaca pesanan.
+        $token = $user->createToken(
+            'postman',
+            ['pesanan:baca']
+        )->plainTextToken;
 
         return response()->json(['token' => $token]);
     }

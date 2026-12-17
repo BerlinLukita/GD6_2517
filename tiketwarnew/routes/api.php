@@ -47,8 +47,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [TokenController::class, 'destroy'])
         ->name('api.logout');
 
-    // Melihat seluruh pesanan
+    // Melihat seluruh pesanan (wajib ability pesanan:baca)
     Route::get('/admin/pesanan', [PesananController::class, 'index'])
+        ->middleware('abilities:pesanan:baca')
         ->name('api.admin.pesanan.index');
 
 });

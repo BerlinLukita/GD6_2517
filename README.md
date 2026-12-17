@@ -1,4 +1,3 @@
-
 ## Unguided Soal 1 — Filter Konser Berdasarkan Kota
 
 **Implementasi:**
@@ -26,6 +25,37 @@ Filter ini aman dari SQL Injection karena Laravel Query Builder menggunakan para
 ![Kota Tidak Tersedia](docs/bukti/soal1-kota-tidak-ada.png)
 
 
+
+## Unguided Soal 2 — Token dengan Hak Akses Terbatas
+
+**Implementasi:**
+
+Login API membuat token Sanctum dengan ability `pesanan:baca`. Endpoint GET `/api/admin/pesanan` dilindungi middleware `auth:sanctum` dan `abilities:pesanan:baca`.
+
+**Hasil Pengujian:**
+
+1. Tanpa token: menghasilkan 401 Unauthorized.
+2. Token dengan ability `pesanan:baca`: menghasilkan 200 OK dan berhasil menampilkan daftar pesanan.
+3. Token dengan ability `konser:baca`: menghasilkan 403 Forbidden karena tidak memiliki izin membaca pesanan.
+
+**Jawaban Pertanyaan:**
+
+Perbedaan HTTP 401 dan 403 adalah:
+- **401 Unauthorized:** Pengguna belum terautentikasi atau tidak memberikan token yang valid.
+- **403 Forbidden:** Pengguna sudah terautentikasi, tetapi token tidak memiliki hak akses (ability) yang diperlukan.
+
+Token tanpa autentikasi menghasilkan 401, sedangkan token dengan ability `konser:baca` menghasilkan 403 ketika mengakses endpoint yang membutuhkan `pesanan:baca`.
+
+**Bukti Pengujian:**
+
+### 1. Tanpa Token
+![Tanpa Token](docs/bukti/soal2-tanpa-token.png)
+
+### 2. Token dengan Ability Benar
+![Ability Benar](docs/bukti/soal2-token-ability-benar.png)
+
+### 3. Token dengan Ability Salah
+![Ability Salah](docs/bukti/soal2-token-ability-salah.png)
 
 
 
