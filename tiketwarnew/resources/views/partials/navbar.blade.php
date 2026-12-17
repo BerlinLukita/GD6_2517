@@ -26,21 +26,22 @@
                     </a>
                 </li>
 
-                {{-- Menu Pesanan --}}
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('pesanan.*') ? 'active' : '' }}"
-                       href="{{ route('pesanan.index') }}">
-                        Pesanan
-                    </a>
-                </li>
+                {{-- Menu Pesanan dan Laporan hanya untuk admin --}}
+                @auth {{-- BARU --}}
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('pesanan.*') ? 'active' : '' }}"
+                           href="{{ route('pesanan.index') }}">
+                            Pesanan
+                        </a>
+                    </li>
 
-                {{-- Menu Laporan --}}
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('laporan.*') ? 'active' : '' }}"
-                       href="{{ route('laporan.index') }}">
-                        Laporan
-                    </a>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('laporan.*') ? 'active' : '' }}"
+                           href="{{ route('laporan.index') }}">
+                            Laporan
+                        </a>
+                    </li>
+                @endauth {{-- BARU --}}
 
                 {{-- Menu Promotor --}}
                 <li class="nav-item">
