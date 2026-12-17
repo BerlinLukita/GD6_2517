@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
@@ -13,6 +12,15 @@ use Illuminate\Validation\ValidationException;
 
 class PesananController extends Controller
 {
+    // Menampilkan semua pesanan terbaru (khusus admin).
+    public function index()
+    {
+        return PesananResource::collection(
+            Pesanan::latest()->get()
+        );
+    }
+
+    // Membuat pesanan baru.
     public function store(Request $request, Konser $konser): JsonResponse
     {
         $data = $request->validate([
@@ -22,7 +30,6 @@ class PesananController extends Controller
         ]);
 
         $pesanan = DB::transaction(function () use ($konser, $data) {
-            // Baca ulang konser sambil mengunci barisnya (sisa harus yang terbaru).
             $terkunci = Konser::lockForUpdate()->findOrFail($konser->id);
 
             if ($data['jumlah'] > $terkunci->sisa) {
@@ -31,7 +38,6 @@ class PesananController extends Controller
                 ]);
             }
 
-           
             $pesanan = Pesanan::create([
                 'konser_id'    => $terkunci->id,
                 'nama_pemesan' => $data['nama_pemesan'],
