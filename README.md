@@ -417,3 +417,275 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
+
+## Latihan Debugging - Modul 8 API dan Auntentikasi
+
+# Jawaban Latihan Debugging – Modul 8 API dan Autentikasi
+
+Repository: GD6_2517
+
+## 1. Debugging 1: Pesanan dari Semua Isian
+
+**Kesalahan:**
+
+Kode berikut menggunakan `$request->all()` secara langsung untuk membuat pesanan:
+
+```php
+Pesanan::create($request->all());
+```
+
+Cara ini berbahaya karena semua data yang dikirim pengguna dari Postman langsung diteruskan ke proses penyimpanan tanpa validasi dan pembatasan yang jelas.
+
+**Mengapa berbahaya:**
+
+Pengguna dapat memanipulasi data yang seharusnya ditentukan oleh server, seperti `harga_satuan`, `total`, dan `status`. Contohnya, pengguna dapat mengirim status `lunas` atau mengubah harga tiket menjadi lebih murah.
+
+Laravel memang memiliki perlindungan mass assignment melalui `$fillable` pada model. Kolom yang tidak diizinkan dalam `$fillable` tidak akan diisi melalui `create()`. Namun, apabila kolom sensitif dimasukkan ke `$fillable`, pengguna tetap berpotensi memanipulasinya.
+
+**Perbaikan:**
+
+Gunakan validasi untuk membatasi data yang boleh dikirim pengguna. Nilai harga, total pembayaran, dan status pesanan harus dihitung atau ditentukan oleh server.
+
+Contoh:
+
+```php
+$data = $request->validate([
+    'nama_pemesan' => ['required', 'string', 'max:255'],
+    'email'        => ['required', 'email'],
+    'jumlah'       => ['required', 'integer', 'min:1'],
+]);
+
+$hargaSatuan = $konser->harga;
+$total = $hargaSatuan * $data['jumlah'];
+
+$pesanan = Pesanan::create([
+    'nama_pemesan' => $data['nama_pemesan'],
+    'email'        => $data['email'],
+    'jumlah'       => $data['jumlah'],
+    'konser_id'    => $konser->id,
+    'harga_satuan' => $hargaSatuan,
+    'total'        => $total,
+    'status'       => 'menunggu_bayar',
+]);
+```
+
+Dengan demikian, pengguna hanya dapat mengirim data yang diperlukan, sedangkan informasi penting lainnya ditentukan oleh server.
+
+## 2. Debugging 2: Postman Menerima HTML
+
+**Kesalahan:**
+
+Request Postman yang digunakan adalah:
+
+```http
+GET http://127.0.0.1:8000/api/user
+```
+
+Request tersebut tidak memiliki header `Accept: application/json`.
+
+Akibatnya, Laravel dapat menganggap permintaan berasal dari browser sehingga ketika pengguna belum login, middleware `auth` mengarahkan pengguna ke halaman login berbentuk HTML.
+
+**Mengapa berbahaya:**
+
+API seharusnya memberikan respons dalam format JSON kepada aplikasi atau klien seperti Postman. Jika respons berupa halaman HTML, aplikasi yang menggunakan API akan kesulitan membaca dan mengolah respons autentikasi.
+
+Sebelum route login dibuat, Laravel juga dapat menampilkan error `Route [login] not defined` ketika middleware mencoba mengarahkan pengguna ke route login yang belum tersedia.
+
+**Perbaikan:**
+
+Tambahkan header berikut pada request Postman:
+
+```http
+Accept: application/json
+```
+
+Contoh request:
+
+```http
+GET http://127.0.0.1:8000/api/user
+
+Headers:
+Accept: application/json
+```
+
+Dengan header tersebut, Laravel mengetahui bahwa klien mengharapkan JSON. Jika belum login, respons yang diberikan adalah status `401 Unauthorized` dalam format JSON, bukan halaman login HTML.
+
+## 3. Debugging 3: Login yang Selalu 419
+
+**Kesalahan:**
+
+Form login menggunakan metode `POST`, tetapi tidak menyertakan direktif `@csrf`.
+
+Kode yang salah:
+
+```html
+<form action="{{ route('login.proses') }}" method="POST">
+    <input type="email" name="email">
+    <input type="password" name="password">
+    <button type="submit">Masuk</button>
+</form>
+```
+
+**Mengapa berbahaya:**
+
+Laravel menggunakan perlindungan CSRF (Cross-Site Request Forgery) untuk memeriksa apakah permintaan yang dikirim melalui form berasal dari aplikasi yang sah.
+
+Setiap form yang mengirim permintaan POST melalui web harus menyertakan token CSRF. Jika token tidak tersedia atau tidak valid, Laravel menolak permintaan dan menampilkan error `419 Page Expired`.
+
+Mematikan middleware CSRF bukan solusi yang benar karena dapat membuat aplikasi rentan terhadap serangan CSRF.
+
+**Perbaikan:**
+
+Tambahkan `@csrf` di dalam form login.
+
+```html
+<form action="{{ route('login.proses') }}" method="POST">
+    @csrf
+
+    <input type="email" name="email">
+    <input type="password" name="password">
+
+    <button type="submit">Masuk</button>
+</form>
+```
+
+Dengan adanya `@csrf`, Laravel akan menyertakan token CSRF secara otomatis sehingga permintaan POST dapat diproses apabila token tersebut valid.
+
+## 4. Debugging 4: Login Buatan Sendiri
+
+**Kesalahan:**
+
+Kode login membandingkan password dari pengguna secara langsung dengan password yang tersimpan di database:
+
+```php
+if ($user->password !== $request->password) {
+    return back()->withErrors([
+        'password' => 'Kata sandi salah.'
+    ]);
+}
+```
+
+Cara tersebut salah karena password pengguna seharusnya disimpan dalam bentuk hash, bukan teks biasa.
+
+Selain itu, kode tersebut tidak melakukan validasi input, tidak menggunakan `Auth::attempt()`, dan tidak memperbarui session setelah login berhasil.
+
+**Mengapa berbahaya:**
+
+1. Password yang disimpan dalam bentuk teks biasa dapat diketahui apabila database bocor.
+2. Perbandingan langsung password tidak dapat memverifikasi password yang telah di-hash dengan benar.
+3. Tanpa validasi, data yang masuk tidak diperiksa terlebih dahulu.
+4. Tanpa regenerasi session, aplikasi lebih rentan terhadap session fixation, yaitu penggunaan ID session lama oleh pihak yang tidak berwenang.
+
+**Perbaikan:**
+
+Gunakan `Auth::attempt()` untuk memeriksa email dan password. Laravel akan membandingkan password yang diberikan dengan hash password yang tersimpan di database.
+
+Contoh kode yang benar:
+
+```php
+public function login(Request $request)
+{
+    $credentials = $request->validate([
+        'email' => ['required', 'email'],
+        'password' => ['required'],
+    ]);
+
+    if (!Auth::attempt($credentials)) {
+        return back()
+            ->withErrors([
+                'email' => 'Email atau kata sandi salah.'
+            ])
+            ->onlyInput('email');
+    }
+
+    $request->session()->regenerate();
+
+    return redirect()->intended(route('pesanan.index'));
+}
+```
+
+Perbaikan tersebut memiliki tiga hal penting:
+
+1. Validasi input menggunakan `$request->validate()`.
+2. Autentikasi menggunakan `Auth::attempt()` untuk memverifikasi email dan password.
+3. Regenerasi session menggunakan `$request->session()->regenerate()` setelah login berhasil untuk mencegah session fixation.
+
+Selain itu, password admin harus disimpan menggunakan hashing, bukan teks biasa. Laravel dapat menangani hashing password melalui fitur hashed cast pada model User.
+
+## 5. Debugging 5: Tombol Hilang, Halaman Tetap Terbuka
+
+**Kesalahan:**
+
+Tombol Tambah Konser sudah disembunyikan menggunakan `@auth`, tetapi route untuk menambahkan konser belum dilindungi middleware `auth`.
+
+Kode view:
+
+```php
+@auth
+    <a href="{{ route('konser.create') }}"
+       class="btn btn-primary">
+        Tambah Konser
+    </a>
+@endauth
+```
+
+Kode route yang salah:
+
+```php
+Route::get('/konser/create', [KonserController::class, 'create'])
+    ->name('konser.create');
+
+Route::post('/konser', [KonserController::class, 'store'])
+    ->name('konser.store');
+```
+
+**Mengapa berbahaya:**
+
+Direktif `@auth` hanya mengatur tampilan tombol berdasarkan status login pengguna. Direktif tersebut tidak memberikan perlindungan terhadap route.
+
+Pengunjung yang belum login memang tidak melihat tombol Tambah Konser, tetapi masih dapat mengetik alamat `/konser/create` secara langsung di browser.
+
+Karena route tidak menggunakan middleware `auth`, pengunjung tetap dapat membuka form dan menyimpan konser baru.
+
+**Perbaikan:**
+
+Lindungi route admin menggunakan middleware `auth`.
+
+```php
+Route::middleware('auth')->group(function () {
+
+    Route::get('/konser/create', [KonserController::class, 'create'])
+        ->name('konser.create');
+
+    Route::post('/konser', [KonserController::class, 'store'])
+        ->name('konser.store');
+
+});
+```
+
+Dengan menggunakan middleware `auth`, pengguna yang belum login akan diarahkan ke halaman login ketika mencoba mengakses route tersebut secara langsung.
+
+Direktif `@auth` tetap digunakan pada view untuk menyembunyikan tombol dari pengunjung.
+
+**Kesimpulan:**
+
+Perlindungan aplikasi harus menggunakan dua lapisan:
+
+1. Middleware `auth` pada route untuk mencegah pengguna yang belum login mengakses halaman admin.
+2. Direktif `@auth` pada Blade untuk menyembunyikan menu dan tombol admin dari pengunjung.
+
+Keduanya memiliki fungsi berbeda dan harus digunakan bersama agar halaman admin TiketWar terlindungi dengan baik.
+
+---
+
+## Kesimpulan Umum
+
+Dari kelima latihan debugging tersebut, dapat disimpulkan bahwa keamanan aplikasi Laravel perlu memperhatikan beberapa hal penting:
+
+1. Hindari penggunaan `$request->all()` secara langsung untuk menyimpan data penting. Gunakan validasi dan batasi data yang dapat diterima.
+2. Gunakan header `Accept: application/json` ketika mengakses API melalui Postman agar respons sesuai format yang diharapkan.
+3. Sertakan `@csrf` pada setiap form POST untuk melindungi aplikasi dari serangan CSRF.
+4. Gunakan `Auth::attempt()` untuk autentikasi dan simpan password dalam bentuk hash.
+5. Gunakan middleware `auth` untuk melindungi route admin dan `@auth` untuk mengatur tampilan menu serta tombol.
+
+Dengan menerapkan langkah-langkah tersebut, aplikasi TiketWar menjadi lebih aman dan pengelolaan autentikasi dapat berjalan sesuai dengan mekanisme Laravel.
