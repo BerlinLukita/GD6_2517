@@ -1,3 +1,50 @@
+
+## Unguided Soal 1 — Filter Konser Berdasarkan Kota
+
+**Implementasi:**
+Endpoint GET `/api/konser` sekarang mendukung parameter opsional `kota`.
+
+**Hasil Pengujian:**
+
+1. Tanpa filter kota: berhasil menampilkan seluruh konser.
+2. Filter kota Bandung: hanya menampilkan konser dari Bandung.
+3. Filter kota tidak tersedia: berhasil mengembalikan data kosong (`data: []`) dengan status 200 OK.
+
+**Jawaban Pertanyaan:**
+
+Filter ini aman dari SQL Injection karena Laravel Query Builder menggunakan parameter binding pada method `where()`. Input pengguna diperlakukan sebagai data, bukan perintah SQL.
+
+**Bukti Pengujian:**
+
+### 1. Tanpa Filter Kota
+![Tanpa Filter](docs/bukti/soal1-tanpa-filter.png)
+
+### 2. Filter Kota Bandung
+![Filter Bandung](docs/bukti/soal1-filter-bandung.png)
+
+### 3. Kota Tidak Tersedia
+![Kota Tidak Tersedia](docs/bukti/soal1-kota-tidak-ada.png)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## Catatan artisan serve dan composer run dev
 
 Modul ini cukup memakai php artisan serve karena tidak memerlukan proses build frontend.
