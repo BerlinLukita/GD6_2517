@@ -59,6 +59,33 @@ Token tanpa autentikasi menghasilkan 401, sedangkan token dengan ability `konser
 
 
 
+## Unguided Soal 3 — Token dengan Masa Berlaku
+
+**Implementasi:**
+
+Token Sanctum dibuat dengan masa berlaku selama satu jam menggunakan argumen ketiga pada method `createToken()`, yaitu `now()->addHour()`.
+
+Untuk pengujian, masa berlaku token sementara diubah menjadi 20 detik menggunakan `now()->addSeconds(20)`.
+
+**Hasil Pengujian:**
+
+1. Sebelum token kedaluwarsa: request GET `/api/admin/pesanan` berhasil dengan status 200 OK.
+2. Setelah token kedaluwarsa: request ditolak dengan status 401 Unauthorized.
+3. Masa berlaku token dikembalikan menjadi satu jam setelah pengujian.
+
+**Jawaban Pertanyaan:**
+
+Token yang tidak memiliki masa berlaku berbahaya apabila bocor karena token tersebut dapat terus digunakan oleh pihak yang tidak berwenang selama belum dicabut. Dengan memberikan masa berlaku, risiko penyalahgunaan token dapat dibatasi karena token otomatis tidak berlaku setelah waktu yang ditentukan.
+
+**Bukti Pengujian:**
+
+### 1. Token Sebelum Kedaluwarsa
+![Token Aktif](docs/bukti/soal3-token-aktif.png)
+
+### 2. Token Setelah Kedaluwarsa
+![Token Kedaluwarsa](docs/bukti/soal3-token-kedaluwarsa.png)
+
+
 
 
 
