@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\KonserController;
+use App\Http\Controllers\Api\LaporanController;
 use App\Http\Controllers\Api\PesananController;
 use App\Http\Controllers\Api\TokenController;
 use Illuminate\Http\Request;
@@ -83,5 +84,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/pesanan/{pesanan}/batal', [PesananController::class, 'batal'])
         ->whereNumber('pesanan')
         ->name('api.pesanan.batal');
+
+    // ==========================================
+    // API LAPORAN RINGKASAN ADMIN
+    // ==========================================
+
+    // Melihat laporan ringkasan pesanan dan pendapatan
+    Route::get('/admin/laporan', [LaporanController::class, 'index'])
+        ->name('api.admin.laporan.index');
 
 });

@@ -226,7 +226,31 @@ Dengan demikian, sistem dapat memeriksa status pesanan terbaru sebelum melakukan
 
 
 
+## Unguided Soal 7 — API Laporan Ringkasan untuk Admin
 
+**Implementasi:**
+
+Membuat endpoint `GET /api/admin/laporan` untuk menampilkan laporan ringkasan pesanan khusus admin. Endpoint dilindungi middleware `auth:sanctum`, sehingga hanya pengguna yang memiliki token autentikasi valid yang dapat mengaksesnya.
+
+Laporan menggunakan agregasi database untuk menghitung jumlah seluruh pesanan (`COUNT`), total pendapatan dari pesanan berstatus lunas (`SUM`), dan jumlah pesanan berdasarkan status (`GROUP BY`).
+
+**Hasil Pengujian:**
+
+1. Mengakses endpoint menggunakan Bearer Token admin berhasil dengan status `200 OK`.
+2. API menampilkan jumlah pesanan sebanyak 6.
+3. Total pendapatan dari pesanan lunas sebesar Rp6.450.000.
+4. Jumlah pesanan berdasarkan status: 2 batal dan 4 lunas.
+5. Mengakses endpoint tanpa token menghasilkan `401 Unauthorized` dengan pesan `Unauthenticated.`
+
+**Jawaban Pertanyaan:**
+
+Agregasi database lebih efisien karena proses perhitungan seperti `COUNT`, `SUM`, dan `GROUP BY` dilakukan langsung oleh database. Dengan demikian, aplikasi tidak perlu mengambil seluruh data pesanan ke PHP untuk dihitung satu per satu. Hal ini mengurangi transfer data dan penggunaan memori sehingga lebih efisien, terutama ketika jumlah pesanan semakin banyak.
+
+**Bukti Pengujian:**
+
+![Pengujian API laporan menggunakan token admin](docs/bukti/soal7-laporan-token-valid.png)
+
+![Pengujian API laporan tanpa token](docs/bukti/soal7-laporan-tanpa-token.png)
 
 
 
