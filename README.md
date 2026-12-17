@@ -16,13 +16,13 @@ Filter ini aman dari SQL Injection karena Laravel Query Builder menggunakan para
 **Bukti Pengujian:**
 
 ### 1. Tanpa Filter Kota
-![Tanpa Filter](docs/bukti/soal1-tanpa-filter.png)
+![Tanpa Filter](tiketwarnew/docs/bukti/soal1-tanpa-filter.png)
 
 ### 2. Filter Kota Bandung
-![Filter Bandung](docs/bukti/soal1-filter-bandung.png)
+![Filter Bandung](tiketwarnew/docs/bukti/soal1-filter-bandung.png)
 
 ### 3. Kota Tidak Tersedia
-![Kota Tidak Tersedia](docs/bukti/soal1-kota-tidak-ada.png)
+![Kota Tidak Tersedia](tiketwarnew/docs/bukti/soal1-kota-tidak-ada.png)
 
 
 
@@ -80,10 +80,10 @@ Token yang tidak memiliki masa berlaku berbahaya apabila bocor karena token ters
 Bukti Pengujian:
 
 ### 1. Token Sebelum Kedaluwarsa
-![Token Aktif](docs/bukti/soal3-token-aktif.png)
+![Token Aktif](tiketwarnew/docs/bukti/soal3-token-aktif.png)
 
 ### 2. Token Setelah Kedaluwarsa
-![Token Kedaluwarsa](docs/bukti/soal3-token-kedaluwarsa.png)
+![Token Kedaluwarsa](tiketwarnew/docs/bukti/soal3-token-kedaluwarsa.png)
 
 
 
@@ -116,13 +116,13 @@ Setelah kata sandi admin diganti, nilai `ADMIN_PASSWORD` di file `.env` menjadi 
 Bukti Pengujian:
 
 ### 1. Password Lama Salah
-![Password Lama Salah](docs/bukti/soal4-password-lama-salah.png)
+![Password Lama Salah](tiketwarnew/docs/bukti/soal4-password-lama-salah.png)
 
 ### 2. Password Berhasil Diubah
-![Password Berhasil](docs/bukti/soal4-password-berhasil.png)
+![Password Berhasil](tiketwarnew/docs/bukti/soal4-password-berhasil.png)
 
 ### 3. Password Kurang dari 8 Karakter
-![Password Minimal](docs/bukti/soal4-password-minimal-8.png)
+![Password Minimal](tiketwarnew/docs/bukti/soal4-password-minimal-8.png)
 
 
 
@@ -163,19 +163,19 @@ Konser yang sudah memiliki pesanan tidak boleh dihapus karena data pesanan memil
 **Bukti Pengujian:**
 
 ### 1. POST Tambah Konser Berhasil
-![POST Tambah Konser](docs/bukti/soal5-post-berhasil.png)
+![POST Tambah Konser](tiketwarnew/docs/bukti/soal5-post-berhasil.png)
 
 ### 2. POST Promotor Tidak Valid
-![Validasi Promotor](docs/bukti/soal5-post-promotor-invalid.png)
+![Validasi Promotor](tiketwarnew/docs/bukti/soal5-post-promotor-invalid.png)
 
 ### 3. PUT Update Konser
-![PUT Update Konser](docs/bukti/soal5-put-update.png)
+![PUT Update Konser](tiketwarnew/docs/bukti/soal5-put-update.png)
 
 ### 4. DELETE Konser Tanpa Pesanan
-![DELETE Tanpa Pesanan](docs/bukti/soal5-delete-tanpa-pesanan.png)
+![DELETE Tanpa Pesanan](tiketwarnew/docs/bukti/soal5-delete-tanpa-pesanan.png)
 
 ### 5. DELETE Konser Dengan Pesanan
-![DELETE Dengan Pesanan](docs/bukti/soal5-delete-dengan-pesanan.png)
+![DELETE Dengan Pesanan](tiketwarnew/docs/bukti/soal5-delete-dengan-pesanan.png)
 
 
 
@@ -210,19 +210,19 @@ Dengan demikian, sistem dapat memeriksa status pesanan terbaru sebelum melakukan
 **Bukti Pengujian:**
 
 ### 1. Bayar Pesanan Berhasil (200 OK)
-![Bayar Pesanan](docs/bukti/soal6-bayar-berhasil.png)
+![Bayar Pesanan](tiketwarnew/docs/bukti/soal6-bayar-berhasil.png)
 
 ### 2. Bayar Ulang Pesanan yang Sudah Lunas (409 Conflict)
-![Bayar Pesanan Lunas](docs/bukti/soal6-bayar-sudah-lunas.png)
+![Bayar Pesanan Lunas](tiketwarnew/docs/bukti/soal6-bayar-sudah-lunas.png)
 
 ### 3. Batalkan Pesanan Berhasil (200 OK)
-![Batal Pesanan](docs/bukti/soal6-batal-berhasil.png)
+![Batal Pesanan](tiketwarnew/docs/bukti/soal6-batal-berhasil.png)
 
 ### 4. Stok Tiket Berhasil Dikembalikan
-![Stok Dikembalikan](docs/bukti/soal6-stok-dikembalikan.png)
+![Stok Dikembalikan](tiketwarnew/docs/bukti/soal6-stok-dikembalikan.png)
 
 ### 5. Batalkan Ulang Pesanan yang Sudah Batal (409 Conflict)
-![Batal Pesanan Ulang](docs/bukti/soal6-batal-sudah-batal.png)
+![Batal Pesanan Ulang](tiketwarnew/docs/bukti/soal6-batal-sudah-batal.png)
 
 
 
@@ -248,9 +248,9 @@ Agregasi database lebih efisien karena proses perhitungan seperti `COUNT`, `SUM`
 
 **Bukti Pengujian:**
 
-![Pengujian API laporan menggunakan token admin](docs/bukti/soal7-laporan-token-valid.png)
+![Pengujian API laporan menggunakan token admin](tiketwarnew/docs/bukti/soal7-laporan-token-valid.png)
 
-![Pengujian API laporan tanpa token](docs/bukti/soal7-laporan-tanpa-token.png)
+![Pengujian API laporan tanpa token](tiketwarnew/docs/bukti/soal7-laporan-tanpa-token.png)
 
 
 
