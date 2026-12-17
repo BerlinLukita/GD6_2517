@@ -1,4 +1,3 @@
-
 <nav class="navbar navbar-expand navbar-dark bg-primary">
     <div class="container">
         <a class="navbar-brand" href="{{ route('home') }}">
@@ -26,8 +25,8 @@
                     </a>
                 </li>
 
-                {{-- Menu Pesanan dan Laporan hanya untuk admin --}}
-                @auth {{-- BARU --}}
+                {{-- Menu Admin --}}
+                @auth
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('pesanan.*') ? 'active' : '' }}"
                            href="{{ route('pesanan.index') }}">
@@ -41,7 +40,15 @@
                             Laporan
                         </a>
                     </li>
-                @endauth {{-- BARU --}}
+
+                    {{-- Ganti Kata Sandi --}}
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('akun.password*') ? 'active' : '' }}"
+                           href="{{ route('akun.password') }}">
+                            Ganti Kata Sandi
+                        </a>
+                    </li>
+                @endauth
 
                 {{-- Menu Promotor --}}
                 <li class="nav-item">

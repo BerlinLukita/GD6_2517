@@ -87,6 +87,43 @@ Token yang tidak memiliki masa berlaku berbahaya apabila bocor karena token ters
 
 
 
+## Unguided Soal 4 — Ganti Kata Sandi Admin
+
+**Implementasi:**
+
+Fitur ganti kata sandi admin dibuat melalui halaman GET `/akun/password` dan PUT `/akun/password`. Kedua route dilindungi middleware `auth`.
+
+Form menyediakan tiga input, yaitu kata sandi saat ini, kata sandi baru, dan konfirmasi kata sandi baru.
+
+Validasi menggunakan:
+- `current_password`: memastikan kata sandi lama benar.
+- `min:8`: memastikan kata sandi baru minimal 8 karakter.
+- `confirmed`: memastikan konfirmasi sama dengan kata sandi baru.
+
+Password disimpan menggunakan `$request->user()->update()`. Model User menggunakan cast `hashed` sehingga password otomatis di-hash.
+
+**Hasil Pengujian:**
+
+1. Password lama salah: ditolak dengan pesan `The password is incorrect.`
+2. Password baru kurang dari 8 karakter: ditolak dengan pesan validasi minimal 8 karakter.
+3. Password baru berhasil diubah: diarahkan kembali ke halaman `/pesanan` dengan pesan sukses.
+4. Password baru digunakan untuk login kembali: berhasil.
+
+**Jawaban Pertanyaan:**
+
+Setelah kata sandi admin diganti, nilai `ADMIN_PASSWORD` di file `.env` menjadi tidak sesuai dengan password terbaru di database. Jika `php artisan migrate:fresh --seed` dijalankan kembali, seluruh tabel akan dihapus dan dibuat ulang, kemudian data admin akan dimasukkan kembali menggunakan nilai `ADMIN_PASSWORD` dari `.env`. Akibatnya, password admin akan kembali menggunakan password lama dari `.env`, bukan password yang baru saja diubah.
+
+**Bukti Pengujian:**
+
+### 1. Password Lama Salah
+![Password Lama Salah](docs/bukti/soal4-password-lama-salah.png)
+
+### 2. Password Berhasil Diubah
+![Password Berhasil](docs/bukti/soal4-password-berhasil.png)
+
+### 3. Password Kurang dari 8 Karakter
+![Password Minimal](docs/bukti/soal4-password-minimal-8.png)
+
 
 
 

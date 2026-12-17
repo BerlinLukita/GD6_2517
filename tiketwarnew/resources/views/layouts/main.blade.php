@@ -16,12 +16,22 @@
     @include('partials.navbar')
 
     <main class="container mt-4">
+
+        {{-- Notifikasi sukses --}}
         @if (session('success'))
             <div class="alert alert-success">
                 {{ session('success') }}
             </div>
         @endif
 
+        {{-- Notifikasi status --}}
+        @if (session('status'))
+            <div class="alert alert-success">
+                {{ session('status') }}
+            </div>
+        @endif
+
+        {{-- Notifikasi error --}}
         @if (session('error'))
             <div class="alert alert-danger">
                 {{ session('error') }}

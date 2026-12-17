@@ -130,4 +130,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/laporan/pdf', [LaporanController::class, 'pdf'])
         ->name('laporan.pdf');
 
+    // Ganti kata sandi admin
+    Route::get('/akun/password', [AuthController::class, 'editPassword'])
+        ->name('akun.password');
+
+    Route::put('/akun/password', [AuthController::class, 'updatePassword'])
+        ->name('akun.password.update');
+
 });

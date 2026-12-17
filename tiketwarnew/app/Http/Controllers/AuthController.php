@@ -43,4 +43,27 @@ class AuthController extends Controller
 
         return redirect()->route('home');
     }
+
+    // Menampilkan halaman form ganti kata sandi.
+    public function editPassword(): View
+    {
+        return view('akun.password');
+    }
+
+    // Memproses perubahan kata sandi admin.
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $request->user()->update([
+            'password' => $data['password'],
+        ]);
+
+        return redirect()
+            ->route('pesanan.index')
+            ->with('status', 'Kata sandi berhasil diperbarui.');
+    }
 }
