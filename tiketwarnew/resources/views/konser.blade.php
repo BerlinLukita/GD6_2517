@@ -74,7 +74,7 @@
                 <td>
                     <a href="{{ route('konser.detail', ['id' => $konser->id]) }}"
                        class="btn btn-sm btn-primary">Detail</a>
-
+                    @auth
                     <a href="{{ route('konser.edit', ['id' => $konser->id]) }}"
                        class="btn btn-sm btn-warning">Edit</a>
 
@@ -89,6 +89,7 @@
                             Hapus
                         </button>
                     </form>
+                    @endauth
                 </td>
             </tr>
         @empty
