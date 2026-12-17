@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\Api\KonserController;
@@ -35,6 +34,7 @@ Route::post('/konser/{konser}/pesanan', [PesananController::class, 'store'])
 // ==========================================
 
 Route::post('/login', [TokenController::class, 'store'])
+    ->middleware('throttle:login')
     ->name('api.login');
 
 // ==========================================
