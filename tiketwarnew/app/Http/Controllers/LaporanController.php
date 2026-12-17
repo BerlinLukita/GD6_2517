@@ -14,7 +14,6 @@ class LaporanController extends Controller
     {
         $daftarPesanan = $this->pesananTerfilter($request)->latest()->get();
 
-
         $totalPesanan = Pesanan::count();
 
         $pendapatan = Pesanan::where('status', Pesanan::LUNAS)->sum('total');
@@ -36,8 +35,9 @@ class LaporanController extends Controller
             ->where('status', Pesanan::LUNAS)
             ->sum('total');
 
-        $pdf = Pdf::loadView('laporan-pdf', compact('daftarPesanan', 'pendapatan'))
-            ->setPaper('a4', 'portrait');
+        $pdf = Pdf::loadView('laporan-pdf', compact(
+            'daftarPesanan', 'pendapatan'
+        ))->setPaper('a4', 'portrait');
 
         return $pdf->download('laporan-pesanan.pdf');
     }
