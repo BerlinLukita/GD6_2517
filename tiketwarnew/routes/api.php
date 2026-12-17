@@ -70,4 +70,18 @@ Route::middleware('auth:sanctum')->group(function () {
         ->whereNumber('konser')
         ->name('api.konser.destroy');
 
+    // ==========================================
+    // API BAYAR DAN BATAL PESANAN
+    // ==========================================
+
+    // Membayar pesanan
+    Route::patch('/pesanan/{pesanan}/bayar', [PesananController::class, 'bayar'])
+        ->whereNumber('pesanan')
+        ->name('api.pesanan.bayar');
+
+    // Membatalkan pesanan dan mengembalikan stok tiket
+    Route::patch('/pesanan/{pesanan}/batal', [PesananController::class, 'batal'])
+        ->whereNumber('pesanan')
+        ->name('api.pesanan.batal');
+
 });

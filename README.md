@@ -179,7 +179,50 @@ Konser yang sudah memiliki pesanan tidak boleh dihapus karena data pesanan memil
 
 
 
+## Unguided Soal 6 — API Bayar dan Batal Pesanan
 
+**Implementasi:**
+
+Fitur pembayaran dan pembatalan pesanan dibuat menggunakan dua endpoint API, yaitu PATCH `/api/pesanan/{pesanan}/bayar` untuk membayar pesanan dan PATCH `/api/pesanan/{pesanan}/batal` untuk membatalkan pesanan.
+
+Kedua endpoint dilindungi middleware `auth:sanctum`, sehingga hanya pengguna dengan token autentikasi yang valid yang dapat mengaksesnya.
+
+Pada proses pembayaran, sistem memeriksa apakah status pesanan masih `menunggu_bayar`. Jika sesuai, status pesanan diubah menjadi `lunas`. Jika status bukan `menunggu_bayar`, sistem mengembalikan HTTP 409 Conflict.
+
+Pada proses pembatalan, sistem menggunakan `DB::transaction()` dan `lockForUpdate()` untuk menjaga konsistensi data. Jika pesanan masih `menunggu_bayar`, status diubah menjadi `batal` dan stok tiket konser dikembalikan sesuai jumlah tiket yang dipesan menggunakan `increment()`.
+
+Jika status pesanan bukan `menunggu_bayar`, pembatalan ditolak dengan HTTP 409 Conflict.
+
+**Hasil Pengujian:**
+
+1. Membayar pesanan dengan status `menunggu_bayar`: berhasil, status berubah menjadi `lunas` dengan HTTP 200 OK.
+2. Membayar kembali pesanan yang sudah `lunas`: ditolak dengan HTTP 409 Conflict.
+3. Membatalkan pesanan dengan status `menunggu_bayar`: berhasil, status berubah menjadi `batal` dengan HTTP 200 OK.
+4. Mengembalikan stok tiket setelah pembatalan: berhasil, stok bertambah dari 22 menjadi 23 tiket.
+5. Membatalkan kembali pesanan yang sudah `batal`: ditolak dengan HTTP 409 Conflict.
+
+**Jawaban Pertanyaan:**
+
+Pengecekan status pesanan dilakukan di dalam transaksi setelah `lockForUpdate()` karena proses tersebut memastikan data pesanan dikunci sementara agar tidak diubah secara bersamaan oleh proses lain.
+
+Dengan demikian, sistem dapat memeriksa status pesanan terbaru sebelum melakukan pembayaran atau pembatalan. Hal ini mencegah terjadinya pembayaran atau pembatalan ganda serta menjaga konsistensi antara data pesanan dan stok tiket konser.
+
+**Bukti Pengujian:**
+
+### 1. Bayar Pesanan Berhasil (200 OK)
+![Bayar Pesanan](docs/bukti/soal6-bayar-berhasil.png)
+
+### 2. Bayar Ulang Pesanan yang Sudah Lunas (409 Conflict)
+![Bayar Pesanan Lunas](docs/bukti/soal6-bayar-sudah-lunas.png)
+
+### 3. Batalkan Pesanan Berhasil (200 OK)
+![Batal Pesanan](docs/bukti/soal6-batal-berhasil.png)
+
+### 4. Stok Tiket Berhasil Dikembalikan
+![Stok Dikembalikan](docs/bukti/soal6-stok-dikembalikan.png)
+
+### 5. Batalkan Ulang Pesanan yang Sudah Batal (409 Conflict)
+![Batal Pesanan Ulang](docs/bukti/soal6-batal-sudah-batal.png)
 
 
 
