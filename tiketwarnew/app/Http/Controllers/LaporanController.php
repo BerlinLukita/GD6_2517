@@ -14,7 +14,7 @@ class LaporanController extends Controller
     {
         $daftarPesanan = $this->pesananTerfilter($request)->latest()->get();
 
-        // Kartu ringkasan: dihitung dari seluruh pesanan, tidak terpengaruh filter.
+
         $totalPesanan = Pesanan::count();
 
         $pendapatan = Pesanan::where('status', Pesanan::LUNAS)->sum('total');
@@ -28,7 +28,6 @@ class LaporanController extends Controller
         ));
     }
 
-    // Download laporan dalam format PDF.
     public function pdf(Request $request)
     {
         $daftarPesanan = $this->pesananTerfilter($request)->latest()->get();
@@ -43,7 +42,6 @@ class LaporanController extends Controller
         return $pdf->download('laporan-pesanan.pdf');
     }
 
-    // Satu sumber filter untuk dashboard, PDF, dan (nanti) CSV.
     private function pesananTerfilter(Request $request): Builder
     {
         return Pesanan::with('konser')
