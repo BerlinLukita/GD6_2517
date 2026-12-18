@@ -689,3 +689,162 @@ Dari kelima latihan debugging tersebut, dapat disimpulkan bahwa keamanan aplikas
 5. Gunakan middleware `auth` untuk melindungi route admin dan `@auth` untuk mengatur tampilan menu serta tombol.
 
 Dengan menerapkan langkah-langkah tersebut, aplikasi TiketWar menjadi lebih aman dan pengelolaan autentikasi dapat berjalan sesuai dengan mekanisme Laravel.
+
+
+# Jawaban Latihan Debugging Modul 9
+**Mata Kuliah:** Pemrograman Aplikasi Web  
+**Proyek:** TiketWar – React dan Integrasi Laravel
+
+## Debugging 1: Kotak Pencarian Tidak Bisa Diketik
+
+**Masalah:**
+
+Input pencarian menggunakan atribut `value={kataKunci}` tetapi tidak memiliki `onChange`. Akibatnya, nilai input dikendalikan oleh state React dan tidak dapat berubah ketika pengguna mengetik.
+
+**Penyebab:**
+
+React menganggap input tersebut sebagai controlled input. Karena tidak ada fungsi `onChange` untuk memperbarui state, nilai input akan tetap kosong.
+
+**Perbaikan:**
+
+Tambahkan `onChange` yang memanggil fungsi setter state.
+
+```jsx
+<input
+  type="search"
+  className="cari"
+  placeholder="Cari nama konser"
+  value={kataKunci}
+  onChange={(e) => setKataKunci(e.target.value)}
+/>
+```
+
+## Debugging 2: Alamat API Tidak Terbaca
+
+**Masalah:**
+
+Variabel pada file `.env` ditulis sebagai `API_URL`, sehingga alamat API tidak terbaca oleh aplikasi React Vite.
+
+**Penyebab:**
+
+Vite hanya mengekspos variabel environment yang memiliki awalan `VITE_` ke kode frontend. Akibatnya, `import.meta.env.API_URL` menghasilkan `undefined`. Permintaan fetch kemudian menuju alamat yang salah dan dapat menerima halaman HTML dari Vite, bukan JSON API.
+
+**Perbaikan:**
+
+Ubah nama variabel di `.env` dan `.env.example` menjadi:
+
+```env
+VITE_API_URL=http://127.0.0.1:8000/api
+```
+
+Kemudian akses menggunakan:
+
+```javascript
+const API_URL = import.meta.env.VITE_API_URL;
+```
+
+Setelah itu, restart server Vite dengan menghentikannya menggunakan `Ctrl + C`, lalu jalankan kembali `npm run dev`.
+
+## Debugging 3: Permintaan Tanpa Henti
+
+**Masalah:**
+
+Kode `useEffect` tidak memiliki argumen kedua berupa dependency array. Akibatnya, permintaan API terus dikirim berulang kali.
+
+**Penyebab:**
+
+Tanpa dependency array, `useEffect` dijalankan setiap kali komponen melakukan render. Ketika data berhasil diambil, `setDaftar()` memperbarui state dan menyebabkan render ulang. Hal tersebut membuat efek dijalankan kembali sehingga terjadi perulangan permintaan.
+
+**Perbaikan:**
+
+Tambahkan dependency array kosong `[]` agar efek dijalankan satu kali setelah komponen pertama kali ditampilkan.
+
+```jsx
+useEffect(() => {
+  getDaftarKonser().then((data) => setDaftar(data));
+}, []);
+```
+
+## Debugging 4: Detail Selalu Tidak Ditemukan
+
+**Masalah:**
+
+Route detail menggunakan parameter `:konserId`, sedangkan komponen `DetailKonser.jsx` membaca parameter dengan `const { id } = useParams()`.
+
+**Penyebab:**
+
+Nama parameter pada route tidak sama dengan nama parameter yang dibaca menggunakan `useParams()`. Akibatnya, nilai `id` menjadi `undefined` dan permintaan API menggunakan ID yang salah.
+
+**Perbaikan:**
+
+Samakan nama parameter pada route menjadi `:id`.
+
+```jsx
+<Route path="/konser/:id" element={<DetailKonser />} />
+```
+
+Dengan demikian, `useParams()` dapat membaca ID konser dengan benar.
+
+## Debugging 5: Semua Isian Dianggap Kosong
+
+**Masalah:**
+
+Semua isian formulir dianggap kosong oleh Laravel dan menghasilkan status HTTP 422, meskipun data sudah terisi dan terlihat benar pada tab Payload.
+
+**Penyebab:**
+
+Header `Content-Type: application/json` dihapus dari fungsi `request()` pada `api.js`. Akibatnya, Laravel tidak mengetahui bahwa isi permintaan dikirim dalam format JSON sehingga data tidak dibaca sebagai input JSON.
+
+**Perbaikan:**
+
+Tambahkan kembali header `Content-Type: application/json` ketika request memiliki body.
+
+```javascript
+headers: {
+  Accept: 'application/json',
+  ...(options.body
+    ? { 'Content-Type': 'application/json' }
+    : {}),
+},
+```
+
+Pastikan data juga dikirim menggunakan `JSON.stringify(data)` agar isi request berbentuk teks JSON yang valid.
+
+## Debugging 6: Server Hidup, tetapi React Tidak Bisa Terhubung
+
+**Masalah:**
+
+React tidak dapat mengambil data dari Laravel meskipun server Laravel berjalan dan API dapat dibuka melalui browser maupun Postman.
+
+**Penyebab:**
+
+Konfigurasi `allowed_origins` menggunakan `http://localhost:3000`, sedangkan aplikasi React berjalan pada `http://localhost:5173`.
+
+Origin tersebut berbeda sehingga browser memblokir respons API karena tidak diizinkan oleh kebijakan CORS. Postman tetap dapat mengakses API karena Postman tidak menerapkan pembatasan CORS seperti browser.
+
+**Perbaikan:**
+
+Ubah konfigurasi `allowed_origins` di `config/cors.php` menjadi:
+
+```php
+'allowed_origins' => [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+],
+```
+
+Kemudian bersihkan konfigurasi Laravel menggunakan:
+
+```bash
+php artisan config:clear
+```
+
+Restart server Laravel agar perubahan diterapkan.
+
+---
+
+## Kesimpulan
+
+Dari latihan debugging Modul 9, dapat disimpulkan bahwa pengembangan aplikasi React yang terintegrasi dengan Laravel memerlukan pengelolaan state, penggunaan `useEffect` yang tepat, konfigurasi environment variable, routing yang konsisten, pengiriman data JSON dengan header yang benar, serta pengaturan CORS.
+
+Dengan memahami penyebab dan perbaikan dari setiap permasalahan tersebut, proses integrasi React dengan Laravel dapat berjalan lebih baik dan kesalahan aplikasi lebih mudah ditemukan.
