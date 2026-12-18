@@ -1,3 +1,260 @@
+## Unguided Soal 1 — Filter Konser Berdasarkan Kota
+
+**Implementasi:**
+Endpoint GET `/api/konser` sekarang mendukung parameter opsional `kota`.
+
+**Hasil Pengujian:**
+
+1. Tanpa filter kota: berhasil menampilkan seluruh konser.
+2. Filter kota Bandung: hanya menampilkan konser dari Bandung.
+3. Filter kota tidak tersedia: berhasil mengembalikan data kosong (`data: []`) dengan status 200 OK.
+
+**Jawaban Pertanyaan:**
+
+Filter ini aman dari SQL Injection karena Laravel Query Builder menggunakan parameter binding pada method `where()`. Input pengguna diperlakukan sebagai data, bukan perintah SQL.
+
+**Bukti Pengujian:**
+
+### 1. Tanpa Filter Kota
+![Tanpa Filter](tiketwarnew/docs/bukti/soal1-tanpa-filter.png)
+
+### 2. Filter Kota Bandung
+![Filter Bandung](tiketwarnew/docs/bukti/soal1-filter-bandung.png)
+
+### 3. Kota Tidak Tersedia
+![Kota Tidak Tersedia](tiketwarnew/docs/bukti/soal1-kota-tidak-ada.png)
+
+
+
+## Unguided Soal 2 — Token dengan Hak Akses Terbatas
+
+**Implementasi:**
+
+Login API membuat token Sanctum dengan ability `pesanan:baca`. Endpoint GET `/api/admin/pesanan` dilindungi middleware `auth:sanctum` dan `abilities:pesanan:baca`.
+
+**Hasil Pengujian:**
+
+1. Tanpa token: menghasilkan 401 Unauthorized.
+2. Token dengan ability `pesanan:baca`: menghasilkan 200 OK dan berhasil menampilkan daftar pesanan.
+3. Token dengan ability `konser:baca`: menghasilkan 403 Forbidden karena tidak memiliki izin membaca pesanan.
+
+**Jawaban Pertanyaan:**
+
+Perbedaan HTTP 401 dan 403 adalah:
+- **401 Unauthorized:** Pengguna belum terautentikasi atau tidak memberikan token yang valid.
+- **403 Forbidden:** Pengguna sudah terautentikasi, tetapi token tidak memiliki hak akses (ability) yang diperlukan.
+
+Token tanpa autentikasi menghasilkan 401, sedangkan token dengan ability `konser:baca` menghasilkan 403 ketika mengakses endpoint yang membutuhkan `pesanan:baca`.
+
+Bukti Pengujian:
+
+### 1. Tanpa Token
+![Tanpa Token](tiketwarnew/docs/bukti/soal2-tanpa-token.png)
+
+### 2. Token dengan Ability Benar
+![Ability Benar](tiketwarnew/docs/bukti/soal2-token-ability-benar.png)
+
+### 3. Token dengan Ability Salah
+![Ability Salah](tiketwarnew/docs/bukti/soal2-token-ability-salah.png)
+
+
+
+## Unguided Soal 3 — Token dengan Masa Berlaku
+
+Implementasi:
+
+Token Sanctum dibuat dengan masa berlaku selama satu jam menggunakan argumen ketiga pada method `createToken()`, yaitu `now()->addHour()`.
+
+Untuk pengujian, masa berlaku token sementara diubah menjadi 20 detik menggunakan `now()->addSeconds(20)`.
+
+Hasil Pengujian:
+
+1. Sebelum token kedaluwarsa: request GET `/api/admin/pesanan` berhasil dengan status 200 OK.
+2. Setelah token kedaluwarsa: request ditolak dengan status 401 Unauthorized.
+3. Masa berlaku token dikembalikan menjadi satu jam setelah pengujian.
+
+Jawaban Pertanyaan:
+
+Token yang tidak memiliki masa berlaku berbahaya apabila bocor karena token tersebut dapat terus digunakan oleh pihak yang tidak berwenang selama belum dicabut. Dengan memberikan masa berlaku, risiko penyalahgunaan token dapat dibatasi karena token otomatis tidak berlaku setelah waktu yang ditentukan.
+
+Bukti Pengujian:
+
+### 1. Token Sebelum Kedaluwarsa
+![Token Aktif](tiketwarnew/docs/bukti/soal3-token-aktif.png)
+
+### 2. Token Setelah Kedaluwarsa
+![Token Kedaluwarsa](tiketwarnew/docs/bukti/soal3-token-kedaluwarsa.png)
+
+
+
+## Unguided Soal 4 — Ganti Kata Sandi Admin
+
+Implementasi:
+
+Fitur ganti kata sandi admin dibuat melalui halaman GET `/akun/password` dan PUT `/akun/password`. Kedua route dilindungi middleware `auth`.
+
+Form menyediakan tiga input, yaitu kata sandi saat ini, kata sandi baru, dan konfirmasi kata sandi baru.
+
+Validasi menggunakan:
+- `current_password`: memastikan kata sandi lama benar.
+- `min:8`: memastikan kata sandi baru minimal 8 karakter.
+- `confirmed`: memastikan konfirmasi sama dengan kata sandi baru.
+
+Password disimpan menggunakan `$request->user()->update()`. Model User menggunakan cast `hashed` sehingga password otomatis di-hash.
+
+Hasil Pengujian:
+
+1. Password lama salah: ditolak dengan pesan `The password is incorrect.`
+2. Password baru kurang dari 8 karakter: ditolak dengan pesan validasi minimal 8 karakter.
+3. Password baru berhasil diubah: diarahkan kembali ke halaman `/pesanan` dengan pesan sukses.
+4. Password baru digunakan untuk login kembali: berhasil.
+
+Jawaban Pertanyaan:
+
+Setelah kata sandi admin diganti, nilai `ADMIN_PASSWORD` di file `.env` menjadi tidak sesuai dengan password terbaru di database. Jika `php artisan migrate:fresh --seed` dijalankan kembali, seluruh tabel akan dihapus dan dibuat ulang, kemudian data admin akan dimasukkan kembali menggunakan nilai `ADMIN_PASSWORD` dari `.env`. Akibatnya, password admin akan kembali menggunakan password lama dari `.env`, bukan password yang baru saja diubah.
+
+Bukti Pengujian:
+
+### 1. Password Lama Salah
+![Password Lama Salah](tiketwarnew/docs/bukti/soal4-password-lama-salah.png)
+
+### 2. Password Berhasil Diubah
+![Password Berhasil](tiketwarnew/docs/bukti/soal4-password-berhasil.png)
+
+### 3. Password Kurang dari 8 Karakter
+![Password Minimal](tiketwarnew/docs/bukti/soal4-password-minimal-8.png)
+
+
+
+## Unguided Soal 5 — API CRUD Konser untuk Admin
+
+Implementasi:
+
+API CRUD konser untuk admin dibuat menggunakan tiga endpoint, yaitu POST `/api/konser` untuk menambahkan konser, PUT `/api/konser/{konser}` untuk memperbarui konser, dan DELETE `/api/konser/{konser}` untuk menghapus konser.
+
+Ketiga endpoint dilindungi middleware `auth:sanctum`, sehingga hanya pengguna yang memiliki token autentikasi valid yang dapat mengaksesnya.
+
+Validasi data menggunakan `$request->validate()` dengan aturan:
+- `nama`: wajib diisi dan berupa string.
+- `kota`: wajib diisi dan berupa string.
+- `harga`: wajib diisi, berupa integer, dan minimal 0.
+- `sisa`: wajib diisi, berupa integer, dan minimal 0.
+- `tanggal`: wajib diisi dengan tanggal yang valid.
+- `promotor_id`: wajib diisi dan harus terdaftar pada tabel promotor.
+
+Data yang digunakan untuk menyimpan dan memperbarui konser berasal dari `$data` hasil validasi, bukan `$request->all()`.
+
+Pada proses DELETE, sistem memeriksa apakah konser sudah memiliki pesanan menggunakan `$konser->pesanans()->exists()`. Jika sudah memiliki pesanan, penghapusan ditolak dengan status 409 Conflict. Jika belum memiliki pesanan, data konser berhasil dihapus dengan status 204 No Content.
+
+Hasil Pengujian:
+
+1. Menambahkan konser dengan data valid: berhasil dengan status `201 Created`.
+2. Menambahkan konser dengan `promotor_id` tidak valid: ditolak dengan status `422 Unprocessable Entity`.
+3. Memperbarui data konser: berhasil dengan status `200 OK`.
+4. Menghapus konser tanpa pesanan: berhasil dengan status `204 No Content`.
+5. Menghapus konser yang memiliki pesanan: ditolak dengan status `409 Conflict`.
+
+Jawaban Pertanyaan:
+
+HTTP 204 No Content digunakan pada proses DELETE karena data berhasil dihapus dan server tidak perlu mengembalikan isi respons tambahan. Sedangkan HTTP 200 OK biasanya digunakan ketika server mengembalikan respons yang berisi data atau informasi.
+
+Konser yang sudah memiliki pesanan tidak boleh dihapus karena data pesanan memiliki hubungan dengan data konser. Jika konser dihapus, hubungan dan konsistensi data pesanan dapat terganggu. Oleh karena itu, sistem melakukan pemeriksaan terlebih dahulu dan menolak penghapusan konser yang masih memiliki pesanan menggunakan status 409 Conflict.
+
+**Bukti Pengujian:**
+
+### 1. POST Tambah Konser Berhasil
+![POST Tambah Konser](tiketwarnew/docs/bukti/soal5-post-berhasil.png)
+
+### 2. POST Promotor Tidak Valid
+![Validasi Promotor](tiketwarnew/docs/bukti/soal5-post-promotor-invalid.png)
+
+### 3. PUT Update Konser
+![PUT Update Konser](tiketwarnew/docs/bukti/soal5-put-update.png)
+
+### 4. DELETE Konser Tanpa Pesanan
+![DELETE Tanpa Pesanan](tiketwarnew/docs/bukti/soal5-delete-tanpa-pesanan.png)
+
+### 5. DELETE Konser Dengan Pesanan
+![DELETE Dengan Pesanan](tiketwarnew/docs/bukti/soal5-delete-dengan-pesanan.png)
+
+
+
+## Unguided Soal 6 — API Bayar dan Batal Pesanan
+
+**Implementasi:**
+
+Fitur pembayaran dan pembatalan pesanan dibuat menggunakan dua endpoint API, yaitu PATCH `/api/pesanan/{pesanan}/bayar` untuk membayar pesanan dan PATCH `/api/pesanan/{pesanan}/batal` untuk membatalkan pesanan.
+
+Kedua endpoint dilindungi middleware `auth:sanctum`, sehingga hanya pengguna dengan token autentikasi yang valid yang dapat mengaksesnya.
+
+Pada proses pembayaran, sistem memeriksa apakah status pesanan masih `menunggu_bayar`. Jika sesuai, status pesanan diubah menjadi `lunas`. Jika status bukan `menunggu_bayar`, sistem mengembalikan HTTP 409 Conflict.
+
+Pada proses pembatalan, sistem menggunakan `DB::transaction()` dan `lockForUpdate()` untuk menjaga konsistensi data. Jika pesanan masih `menunggu_bayar`, status diubah menjadi `batal` dan stok tiket konser dikembalikan sesuai jumlah tiket yang dipesan menggunakan `increment()`.
+
+Jika status pesanan bukan `menunggu_bayar`, pembatalan ditolak dengan HTTP 409 Conflict.
+
+**Hasil Pengujian:**
+
+1. Membayar pesanan dengan status `menunggu_bayar`: berhasil, status berubah menjadi `lunas` dengan HTTP 200 OK.
+2. Membayar kembali pesanan yang sudah `lunas`: ditolak dengan HTTP 409 Conflict.
+3. Membatalkan pesanan dengan status `menunggu_bayar`: berhasil, status berubah menjadi `batal` dengan HTTP 200 OK.
+4. Mengembalikan stok tiket setelah pembatalan: berhasil, stok bertambah dari 22 menjadi 23 tiket.
+5. Membatalkan kembali pesanan yang sudah `batal`: ditolak dengan HTTP 409 Conflict.
+
+**Jawaban Pertanyaan:**
+
+Pengecekan status pesanan dilakukan di dalam transaksi setelah `lockForUpdate()` karena proses tersebut memastikan data pesanan dikunci sementara agar tidak diubah secara bersamaan oleh proses lain.
+
+Dengan demikian, sistem dapat memeriksa status pesanan terbaru sebelum melakukan pembayaran atau pembatalan. Hal ini mencegah terjadinya pembayaran atau pembatalan ganda serta menjaga konsistensi antara data pesanan dan stok tiket konser.
+
+**Bukti Pengujian:**
+
+### 1. Bayar Pesanan Berhasil (200 OK)
+![Bayar Pesanan](tiketwarnew/docs/bukti/soal6-bayar-berhasil.png)
+
+### 2. Bayar Ulang Pesanan yang Sudah Lunas (409 Conflict)
+![Bayar Pesanan Lunas](tiketwarnew/docs/bukti/soal6-bayar-sudah-lunas.png)
+
+### 3. Batalkan Pesanan Berhasil (200 OK)
+![Batal Pesanan](tiketwarnew/docs/bukti/soal6-batal-berhasil.png)
+
+### 4. Stok Tiket Berhasil Dikembalikan
+![Stok Dikembalikan](tiketwarnew/docs/bukti/soal6-stok-dikembalikan.png)
+
+### 5. Batalkan Ulang Pesanan yang Sudah Batal (409 Conflict)
+![Batal Pesanan Ulang](tiketwarnew/docs/bukti/soal6-batal-sudah-batal.png)
+
+
+
+## Unguided Soal 7 — API Laporan Ringkasan untuk Admin
+
+**Implementasi:**
+
+Membuat endpoint `GET /api/admin/laporan` untuk menampilkan laporan ringkasan pesanan khusus admin. Endpoint dilindungi middleware `auth:sanctum`, sehingga hanya pengguna yang memiliki token autentikasi valid yang dapat mengaksesnya.
+
+Laporan menggunakan agregasi database untuk menghitung jumlah seluruh pesanan (`COUNT`), total pendapatan dari pesanan berstatus lunas (`SUM`), dan jumlah pesanan berdasarkan status (`GROUP BY`).
+
+**Hasil Pengujian:**
+
+1. Mengakses endpoint menggunakan Bearer Token admin berhasil dengan status `200 OK`.
+2. API menampilkan jumlah pesanan sebanyak 6.
+3. Total pendapatan dari pesanan lunas sebesar Rp6.450.000.
+4. Jumlah pesanan berdasarkan status: 2 batal dan 4 lunas.
+5. Mengakses endpoint tanpa token menghasilkan `401 Unauthorized` dengan pesan `Unauthenticated.`
+
+**Jawaban Pertanyaan:**
+
+Agregasi database lebih efisien karena proses perhitungan seperti `COUNT`, `SUM`, dan `GROUP BY` dilakukan langsung oleh database. Dengan demikian, aplikasi tidak perlu mengambil seluruh data pesanan ke PHP untuk dihitung satu per satu. Hal ini mengurangi transfer data dan penggunaan memori sehingga lebih efisien, terutama ketika jumlah pesanan semakin banyak.
+
+**Bukti Pengujian:**
+
+![Pengujian API laporan menggunakan token admin](tiketwarnew/docs/bukti/soal7-laporan-token-valid.png)
+
+![Pengujian API laporan tanpa token](tiketwarnew/docs/bukti/soal7-laporan-tanpa-token.png)
+
+
+
+
 ## Catatan artisan serve dan composer run dev
 
 Modul ini cukup memakai php artisan serve karena tidak memerlukan proses build frontend.

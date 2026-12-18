@@ -26,7 +26,12 @@ class TokenController extends Controller
             ], 401);
         }
 
-        $token = $user->createToken('postman')->plainTextToken;
+        // Token memiliki hak akses membaca pesanan dan berlaku selama 1 jam.
+        $token = $user->createToken(
+            'postman',
+            ['pesanan:baca'],
+            now()->addHour()
+        )->plainTextToken;
 
         return response()->json(['token' => $token]);
     }

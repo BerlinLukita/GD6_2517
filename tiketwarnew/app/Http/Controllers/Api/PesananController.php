@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
@@ -56,5 +57,47 @@ class PesananController extends Controller
         return (new PesananResource($pesanan))
             ->response()
             ->setStatusCode(201);
+    }
+
+    // Membayar pesanan.
+    public function bayar(Pesanan $pesanan): JsonResponse|PesananResource
+    {
+        if ($pesanan->status !== Pesanan::MENUNGGU_BAYAR) {
+            return response()->json([
+                'message' => 'Pesanan tidak dapat dibayar karena status bukan menunggu bayar.',
+            ], 409);
+        }
+
+        $pesanan->update([
+            'status' => Pesanan::LUNAS,
+        ]);
+
+        return new PesananResource($pesanan);
+    }
+
+    // Membatalkan pesanan dan mengembalikan stok tiket.
+    public function batal(Pesanan $pesanan): JsonResponse|PesananResource
+    {
+        return DB::transaction(function () use ($pesanan) {
+            $pesananTerkunci = Pesanan::lockForUpdate()
+                ->findOrFail($pesanan->id);
+
+            if ($pesananTerkunci->status !== Pesanan::MENUNGGU_BAYAR) {
+                return response()->json([
+                    'message' => 'Pesanan tidak dapat dibatalkan karena status bukan menunggu bayar.',
+                ], 409);
+            }
+
+            $pesananTerkunci->update([
+                'status' => Pesanan::BATAL,
+            ]);
+
+            $konser = Konser::lockForUpdate()
+                ->findOrFail($pesananTerkunci->konser_id);
+
+            $konser->increment('sisa', $pesananTerkunci->jumlah);
+
+            return new PesananResource($pesananTerkunci);
+        });
     }
 }
